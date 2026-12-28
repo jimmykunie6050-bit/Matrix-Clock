@@ -45,13 +45,16 @@ The display library streams the frame buffer to the panel over I2S DMA, so redra
 | ESP32-DevKitC-32, 38-pin, USB-C | Any classic ESP32 with enough GPIO. |
 | ESP32 HUB75 matrix adapter (Seengreat-style, "V2" pin map) | The ESP32 plugs straight in; no hand wiring. |
 | Waveshare P3 64×32 RGB matrix | 192 × 96 mm. Other 64×32 HUB75 panels should work, but the case is sized for this one. |
-| USB-C panel-mount extension (female flange, 30 cm) | Power input on the v2 case. |
+| USB-C panel-mount extension (female flange, 30 cm) | Power input on the v2 case; the male end plugs into the adapter's USB-C port. |
 | 5 V USB charger, 2.4 A or more | Supplied by the recipient. |
 | Screws | M3 × 8 socket head (panel to case, ×4), M4 × 6 socket head (adapter to case, ×4), the two M3 screws for the USB-C flange. |
 
 **Adapter pin map (V2):** R1 18, G1 17, B1 19, R2 21, G2 23, B2 27, A 26, B 16, C 25, D 4, E 22, LAT 2, OE 32, CLK 33.
 
-> ⚠️ **Power path, still to be confirmed on the first v2 build.** At full brightness the panel can draw around 2 A. That current should go straight to the adapter's 5 V input, not through the ESP32's USB port, whose input diode and traces aren't meant for it.
+**Power path.** Inside the case, the USB-C extension plugs into the **adapter's own USB-C power port**, not the ESP32's. The adapter puts that 5 V straight onto its rail, which feeds both the panel (up to about 2 A at full white) and the ESP32. That keeps the panel current out of the ESP32 board's USB input, which isn't built for it.
+
+- Check that the adapter's port powers up from a **USB-C to USB-C** charger cable, not just USB-A to C. Some boards leave out the resistors a C-to-C charger looks for, and then get no power.
+- When flashing over the ESP32's own USB port, unplug the adapter's power first, so two supplies aren't feeding the board at once.
 
 ## Building the firmware
 
@@ -124,6 +127,10 @@ Known limits of v2:
 
 - No Wi-Fi passwords, keys or locations are in this repo. The network-upload password lives only in your local `secrets.h`.
 - The update download doesn't verify GitHub's TLS certificate (`setInsecure`). Someone able to tamper with a recipient's network traffic could push firmware. Pinning GitHub's root certificate is a possible future improvement.
+
+## License
+
+[MIT](LICENSE): free to use, change and share, with the copyright notice kept.
 
 ---
 
