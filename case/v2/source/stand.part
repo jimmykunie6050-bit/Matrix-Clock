@@ -16,10 +16,8 @@ part "Counter stand" {
   param front = 70 mm "Base in front of the plate"
   // why: at 35 mm a 2 N push on the top tipped it over backward in Try it
   param back = 70 mm "Base behind the plate"
-  param shank_d = 4 mm "Post shank (fits the 4.5 mm slot)"
-  param head_d = 7 mm "Post head (fits the 9.5 mm entry)"
-  param shank_len = 3.6 mm "Post shank length"
-  param head_t = 2.4 mm "Post head thickness"
+  // why: user chose separate glue-in pegs; printed horizontally on the stand they sagged and strung
+  param peg_hole = 3.3 mm "Hole for the peg's stub (3 mm stub, room for glue)"
 
   let hang_u = gap + out_h / 2 + 30 mm
   let h = hang_u + 18 mm
@@ -42,31 +40,23 @@ part "Counter stand" {
   sketch brace_l on yz(-width / 2) { bl = polygon([[t / c - 1 mm, t - 1 mm], [back - 8 mm, t - 1 mm], [(gz - t) * tn + t / c - 1 mm, gz]]) }
   brace_left = extrude(brace_l, 4 mm)
 
-  // Opening so the USB-C cable can bend back behind the plate; peaked so it prints without supports
-  sketch arch_plan on xz { arch = polygon([[32 mm, t], [58 mm, t], [58 mm, t + 23 mm], [45 mm, t + 36 mm], [32 mm, t + 23 mm]]) }
+  // Opening so the USB-C cable can pass behind the plate; peaked so it prints without supports
+  // why: user found the first one much bigger than the cable needs, so it is half size
+  sketch arch_plan on xz { arch = polygon([[38.5 mm, t], [51.5 mm, t], [51.5 mm, t + 11.5 mm], [45 mm, t + 18 mm], [38.5 mm, t + 11.5 mm]]) }
   arch = cut(arch_plan)
 
-  // Posts that drop into the case keyholes. Teardrop shapes, pointed down, so they print without supports
-  let shank_shape = formula(is: circle(d: shank_d) + polygon([[-shank_d / 2 * 0.7071, -shank_d / 2 * 0.7071], [shank_d / 2 * 0.7071, -shank_d / 2 * 0.7071], [0, -shank_d / 2 * 1.4142]]))
-  // why: head is clipped flat so it still passes through the 9.5 mm keyhole entry
-  let head_shape = formula(is: (circle(d: head_d) + polygon([[-head_d / 2 * 0.7071, -head_d / 2 * 0.7071], [head_d / 2 * 0.7071, -head_d / 2 * 0.7071], [0, -head_d / 2 * 1.4142]])) & rect(head_d + 2 mm, head_d / 2 + 5.3 mm, center: [0, (head_d / 2 + 1 mm - 4.3 mm) / 2]))
+  // Holes for the glue-in pegs the case hangs on. Teardrop, point up, so the roof prints without supports
+  let peg_hole_shape = formula(is: circle(d: peg_hole) + polygon([[-peg_hole / 2 * 0.7071, peg_hole / 2 * 0.7071], [peg_hole / 2 * 0.7071, peg_hole / 2 * 0.7071], [0, peg_hole / 2 * 1.4142]]))
   frame post_r_spot = place(origin: [70 mm, hang_u * s, t + hang_u * c], z: [0, -c, s], x: [1, 0, 0])
   frame post_l_spot = place(origin: [-70 mm, hang_u * s, t + hang_u * c], z: [0, -c, s], x: [1, 0, 0])
-  sketch shank_r_plan on post_r_spot { sr = shank_shape() }
-  shank_r = extrude(shank_r_plan, shank_len)
-  frame head_r_spot = place(origin: [70 mm, hang_u * s - shank_len * c, t + hang_u * c + shank_len * s], z: [0, -c, s], x: [1, 0, 0])
-  sketch head_r_plan on head_r_spot { hr = head_shape() }
-  head_r = extrude(head_r_plan, head_t)
-  sketch shank_l_plan on post_l_spot { sl = shank_shape() }
-  shank_left = extrude(shank_l_plan, shank_len)
-  frame head_l_spot = place(origin: [-70 mm, hang_u * s - shank_len * c, t + hang_u * c + shank_len * s], z: [0, -c, s], x: [1, 0, 0])
-  sketch head_l_plan on head_l_spot { hl = head_shape() }
-  head_l = extrude(head_l_plan, head_t)
+  sketch peg_hole_r_plan on post_r_spot { phr = peg_hole_shape() }
+  peg_hole_r = cut(peg_hole_r_plan, depth: t + 1 mm)
+  sketch peg_hole_l_plan on post_l_spot { phl = peg_hole_shape() }
+  peg_hole_l = cut(peg_hole_l_plan, depth: t + 1 mm)
 
   frame hang = place(origin: [-70 mm, hang_u * s, t + hang_u * c], z: [0, -c, s], x: [1, 0, 0])
 
-  // why: only the 1.3 mm wide flat under each post head is steeper; it bridges, and the flat lets the head pass the keyhole entry
-  check overhang <= 80 deg
+  check overhang <= 50 deg
   // Prints flat on this face
   frame print_bed = place(base.bottom, at: [0, 0])
 }

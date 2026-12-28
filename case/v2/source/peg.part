@@ -1,0 +1,29 @@
+partdown 3
+part "Hanging peg" {
+  material "PLA"
+  color "#24282d"
+  made by print(walls: 3, infill: 100)
+  or made by print, material "PETG"
+
+  // Sizes match the case keyholes: 9.5 mm entry, 4.5 mm slot, 3 mm back plus 0.6 mm play
+  param head_d = 7 mm "Head (passes the 9.5 mm entry, wider than the 4.5 mm slot)"
+  param head_t = 2.4 mm "Head thickness"
+  param shank_d = 4 mm "Shank (rides in the 4.5 mm slot)"
+  param shank_len = 3.6 mm "Shank length"
+  param stub_d = 3 mm "Stub that is glued into the stand"
+  param stub_len = 4.7 mm "Stub length (just under the 5 mm plate)"
+
+  // Head, printed on the bed
+  sketch head_plan on xy { head = circle(d: head_d) }
+  head = extrude(head_plan, head_t)
+  // Shank the case hangs on
+  sketch shank_plan on head.end { shank = circle(d: shank_d) }
+  shank = extrude(shank_plan, shank_len)
+  // Stub glued into the stand's hole; the step stops it at the right depth
+  sketch stub_plan on shank.end { stub = circle(d: stub_d) }
+  stub = extrude(stub_plan, stub_len)
+
+  frame seat = place(origin: [0, 0, head_t + shank_len], z: [0, 0, 1], x: [1, 0, 0])
+  // Prints standing on its head
+  frame print_bed = place(head.start, at: [0, 0])
+}
