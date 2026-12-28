@@ -1,0 +1,127 @@
+partdown 3
+part "Clock case" {
+  material "PLA"
+  color "#24282d"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PETG"
+  or made by print(process: "SLS"), material "PA12"
+
+  // Waveshare P3 64x32 panel, measured
+  param panel_w = 192.9 mm "Panel length"
+  param panel_h = 96.87 mm "Panel height"
+  param panel_t = 14.61 mm "Panel thickness, LED face to back rim"
+  param fit = 0.6 mm in 0.2..1 mm "Clearance around the panel"
+  param wall = 3 mm in 2..4 mm "Side wall"
+  param floor_t = 3 mm in 2..4 mm "Back wall"
+  // why: user chose a shallower case; adapter screws straight to pads with no standoffs
+  param cavity = 24 mm in 20..34 mm "Space behind the panel"
+  param proud = 1 mm "Walls stand past the LEDs"
+
+  let out_w = panel_w + 2 * (fit + wall)
+  let out_h = panel_h + 2 * (fit + wall)
+  let out_d = floor_t + cavity + panel_t + proud
+  let in_h = panel_h + 2 * fit
+  let panel_back = floor_t + cavity
+
+  // Panel screw posts (template-verified spacing), slotted both ways
+  param post_d = 10 mm "Panel post diameter"
+  param slot_x = 1.5 mm "Panel hole slotting, long way"
+  // why: user said the short-side pairs fought each other in v1
+  param slot_y = 0.75 mm "Panel hole slotting, short way"
+  param screw_d = 3.8 mm "Panel screw clearance (M3)"
+  param head_d = 6.8 mm "Panel screw head counterbore"
+  param cap = 3 mm "Plastic the panel screw clamps through"
+  let panel_holes = [[-87.465 mm, -29.345 mm], [87.465 mm, -29.345 mm], [-87.465 mm, 29.345 mm], [87.465 mm, 29.345 mm]]
+
+  // HUB75 adapter, screwed from behind with M4 x 6 socket heads into the plastic
+  let ad_holes = [[-53 mm, -25.975 mm], [9 mm, -25.975 mm], [-53 mm, 25.975 mm], [9 mm, 25.975 mm]]
+  param pad_h = 4.5 mm "Adapter pad height"
+  param ad_screw_d = 3.3 mm "Adapter screw pilot (M4 self-threading)"
+  // why: user found M4 heads stuck out of the v1 counterbores
+  param ad_head_d = 7.6 mm "Adapter screw counterbore diameter"
+  param ad_head_depth = 4.5 mm "Adapter screw counterbore depth"
+
+  // USB-C panel-mount socket, measured by the user
+  param usb_x = 45 mm "Socket position along the bottom edge"
+  param usb_z = 15 mm "Socket centre above the back"
+  param ear_w = 25.37 mm "Socket flange length"
+  param ear_h = 10.47 mm "Socket flange height"
+  param ear_t = 5.31 mm "Socket flange thickness"
+  param body_w = 12.26 mm "Socket body width"
+  param body_t = 10.26 mm "Socket body thickness"
+  param ear_holes = 16.65 mm "Socket screw spacing"
+  param usb_clear = 0.2 mm "Clearance around the socket flange, each side"
+  // why: the socket's screws sit right beside its body, so the opening is kept tight to leave the most plastic by each screw
+  param body_clear = 0.1 mm "Clearance beside the socket body"
+  param usb_pilot = 2.5 mm "Socket screw pilot (M3 self-threading)"
+  // why: deeper boss gives the socket screws about 5.6 mm of thread instead of 3.6 mm
+  param usb_boss_t = 8 mm "Inner boss behind the socket"
+
+  // Wall keyholes for two #6 or #8 pan-head screws
+  let keys = [[-70 mm, 20 mm], [70 mm, 20 mm]]
+  param key_entry = 9.5 mm "Keyhole entry"
+  param key_slot = 4.5 mm "Keyhole slot width"
+  param key_len = 10 mm "Keyhole slot length"
+  param key_pad = 3 mm "Keyhole pad height"
+
+  // Tray
+  sketch plan on xy { outline = rect(out_w, out_h, corner: 4 mm) }
+  body = extrude(plan, out_d)
+  sketch pocket_plan on body.top { pocket = rect(panel_w + 2 * fit, in_h) }
+  tray = cut(pocket_plan, depth: out_d - floor_t)
+
+  // Posts the panel screws into from behind
+  sketch post_plan on tray.floor { posts = repeat(rect(post_d + 2 * slot_x, post_d + 2 * slot_y, corner: post_d / 2), at: panel_holes) }
+  posts = extrude(post_plan, cavity)
+
+  // Pads the adapter board screws onto
+  sketch pad_plan on tray.floor { pads = repeat(circle(d: 11 mm), at: ad_holes) }
+  pads = extrude(pad_plan, pad_h)
+
+  // Thicker back around each keyhole
+  sketch key_pad_plan on tray.floor { kp = repeat(slot(from: [0, 0], to: [0, key_len], width: 24 mm), at: keys) }
+  key_pads = extrude(key_pad_plan, key_pad)
+
+  // Boss inside the bottom wall so the socket screws have plastic to bite
+  sketch usb_boss_plan on tray.floor { ub = rect(34 mm, usb_boss_t, center: [usb_x, -in_h / 2 + usb_boss_t / 2]) }
+  usb_boss = extrude(usb_boss_plan, usb_z + 8 mm - floor_t)
+
+  // Panel screw clearance through the posts, heads counterbored from the back
+  sketch bore_plan on xy { bores = repeat(rect(screw_d + 2 * slot_x, screw_d + 2 * slot_y, corner: screw_d / 2), at: panel_holes) }
+  post_bores = cut(bore_plan)
+  sketch head_plan on xy(panel_back - cap) { heads = repeat(rect(head_d + 2 * slot_x, head_d + 2 * slot_y, corner: head_d / 2), at: panel_holes) }
+  post_heads = cut(head_plan, depth: panel_back - cap)
+
+  // Adapter screws, heads below the back surface
+  ad_screws = hole(body.bottom, at: [[-53 mm, -25.975 mm, 0], [9 mm, -25.975 mm, 0], [-53 mm, 25.975 mm, 0], [9 mm, 25.975 mm, 0]], d: ad_screw_d, counterbore_d: ad_head_d, counterbore_depth: ad_head_depth)
+
+  // Vents, two rows
+  sketch vent_plan on xy(floor_t) { vents = repeat(rect(2.5 mm, 12 mm, corner: 1.2 mm), at: grid(center: [0, 1 mm], count: [12, 2], step: [8 mm, 74 mm])) }
+  vents = cut(vent_plan, depth: floor_t)
+
+  // Keyholes: drop over the screw heads, slide down
+  sketch key_plan on xy(floor_t + key_pad) { kh = repeat(circle(d: key_entry) + slot(from: [0, 0], to: [0, key_len], width: key_slot), at: keys) }
+  keyholes = cut(key_plan, depth: floor_t + key_pad)
+  sketch key_pocket_plan on xy(floor_t + key_pad + 0.5 mm) { kpk = repeat(slot(from: [0, 0], to: [0, key_len], width: key_entry), at: keys) }
+  key_pockets = cut(key_pocket_plan, depth: key_pad + 0.5 mm)
+
+  // USB-C: flange sits flush in an outside pocket, body passes through
+  sketch usb_pocket_plan on xz(out_h / 2) { up = rect(ear_w + 2 * usb_clear, ear_h + 2 * usb_clear, center: [usb_x, usb_z], corner: 3 mm) }
+  usb_pocket = cut(usb_pocket_plan, depth: ear_t + 0.1 mm)
+  sketch usb_body_plan on xz(out_h / 2) { ubp = rect(body_w + 2 * body_clear, body_t + 2 * usb_clear, center: [usb_x, usb_z], corner: 1 mm) }
+  usb_body = cut(usb_body_plan, depth: wall + usb_boss_t + 2 mm)
+  sketch usb_screw_plan on xz(out_h / 2) { us = circle(d: usb_pilot, center: [usb_x - ear_holes / 2, usb_z]) + circle(d: usb_pilot, center: [usb_x + ear_holes / 2, usb_z]) }
+  usb_screws = cut(usb_screw_plan, depth: wall + usb_boss_t)
+
+  // Soft front edge
+  front_edge = chamfer(edges(body.top, body.sides), 0.8 mm)
+
+  // Where the clock hangs: tops of the keyhole slots, on the back
+  frame hang = place(origin: [-70 mm, 30 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame socket_seat = place(origin: [45 mm, -out_h / 2 + ear_t + 0.1 mm, 15 mm], z: [0, -1, 0], x: [1, 0, 0])
+
+  // why: the socket's own screw spacing leaves under 1 mm between each screw pilot and the body opening; the socket body fills that opening
+  check min_wall >= 0.8 mm
+  // Prints flat on this face
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

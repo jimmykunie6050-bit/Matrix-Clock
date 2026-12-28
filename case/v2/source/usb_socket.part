@@ -1,0 +1,37 @@
+partdown 3
+part "USB-C panel-mount socket" {
+  material "ABS"
+  color "#1b1d20"
+  bought
+  designation "USB-C female panel mount extension, 30 cm"
+
+  // rough: user's caliper readings; strain relief and cable left out
+  param ear_w = 25.37 mm "Flange length"
+  param ear_h = 10.47 mm "Flange height"
+  param ear_t = 5.31 mm "Flange thickness"
+  param body_w = 12.26 mm "Body width"
+  param body_t = 10.26 mm "Body thickness"
+  param body_l = 27 mm "Flange back to end of strain relief"
+  param hole_pitch = 16.65 mm "Screw spacing"
+  param hole_d = 3.46 mm "Screw holes"
+  param shell_proud = 1.28 mm "Metal shell past the flange"
+
+  // Flange, outside the case
+  sketch ear_plan on xy { ear = rect(ear_w, ear_h, corner: 3 mm) }
+  ear = extrude(ear_plan, ear_t, down: true)
+  ear_holes = hole(ear.start, at: [[-hole_pitch / 2, 0, 0], [hole_pitch / 2, 0, 0]], d: hole_d)
+
+  // Body, inside the case
+  sketch body_plan on xy { b = rect(body_w, body_t, corner: 1 mm) }
+  body = extrude(body_plan, body_l)
+
+  // Metal receptacle shell
+  sketch shell_plan on ear.end { s = rect(9 mm, 3.18 mm, corner: 1.5 mm) }
+  shell = extrude(shell_plan, shell_proud)
+  sketch port_plan on shell.end { p = rect(8.2 mm, 2.4 mm, corner: 1.1 mm) }
+  port = cut(port_plan, depth: 4 mm)
+  color shell.sides "#c9ced4"
+  color shell.end "#c9ced4"
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

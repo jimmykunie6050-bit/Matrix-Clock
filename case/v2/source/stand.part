@@ -1,0 +1,72 @@
+partdown 3
+part "Counter stand" {
+  material "PLA"
+  color "#24282d"
+  made by print(walls: 3, infill: 25, supports: false)
+  or made by print, material "PETG"
+
+  use clock = part("case.part")
+  let out_h = clock.panel_h + 2 * (clock.fit + clock.wall)
+
+  param lean = 12 deg in 5..20 deg "Lean back"
+  param width = 170 mm in 140..190 mm "Width"
+  param t = 5 mm in 4..8 mm "Plate and base thickness"
+  // why: a straight USB-C plug points down out of the case, so it needs room to bend back
+  param gap = 40 mm in 30..60 mm "Case bottom above the base"
+  param front = 70 mm "Base in front of the plate"
+  // why: at 35 mm a 2 N push on the top tipped it over backward in Try it
+  param back = 70 mm "Base behind the plate"
+  param shank_d = 4 mm "Post shank (fits the 4.5 mm slot)"
+  param head_d = 7 mm "Post head (fits the 9.5 mm entry)"
+  param shank_len = 3.6 mm "Post shank length"
+  param head_t = 2.4 mm "Post head thickness"
+
+  let hang_u = gap + out_h / 2 + 30 mm
+  let h = hang_u + 18 mm
+  let s = sin(lean)
+  let c = cos(lean)
+  let tn = tan(lean)
+
+  // Base that sits on the counter
+  sketch base_plan on xy { base = rect(width, front + back, center: [0, (back - front) / 2], corner: 6 mm) }
+  base = extrude(base_plan, t)
+
+  // Back plate, leaning back
+  sketch plate_side on yz { side = polygon([[-t * tn, 0], [h * s, t + h * c], [h * s + t * c, t + h * c - t * s], [-t * tn + t / c, 0]]) }
+  plate = extrude(plate_side, width, both: true)
+
+  // Braces behind the plate
+  let gz = t + 0.55 * h * c
+  sketch brace_r on yz(width / 2 - 4 mm) { br = polygon([[t / c - 1 mm, t - 1 mm], [back - 8 mm, t - 1 mm], [(gz - t) * tn + t / c - 1 mm, gz]]) }
+  brace_right = extrude(brace_r, 4 mm)
+  sketch brace_l on yz(-width / 2) { bl = polygon([[t / c - 1 mm, t - 1 mm], [back - 8 mm, t - 1 mm], [(gz - t) * tn + t / c - 1 mm, gz]]) }
+  brace_left = extrude(brace_l, 4 mm)
+
+  // Opening so the USB-C cable can bend back behind the plate; peaked so it prints without supports
+  sketch arch_plan on xz { arch = polygon([[32 mm, t], [58 mm, t], [58 mm, t + 23 mm], [45 mm, t + 36 mm], [32 mm, t + 23 mm]]) }
+  arch = cut(arch_plan)
+
+  // Posts that drop into the case keyholes. Teardrop shapes, pointed down, so they print without supports
+  let shank_shape = formula(is: circle(d: shank_d) + polygon([[-shank_d / 2 * 0.7071, -shank_d / 2 * 0.7071], [shank_d / 2 * 0.7071, -shank_d / 2 * 0.7071], [0, -shank_d / 2 * 1.4142]]))
+  // why: head is clipped flat so it still passes through the 9.5 mm keyhole entry
+  let head_shape = formula(is: (circle(d: head_d) + polygon([[-head_d / 2 * 0.7071, -head_d / 2 * 0.7071], [head_d / 2 * 0.7071, -head_d / 2 * 0.7071], [0, -head_d / 2 * 1.4142]])) & rect(head_d + 2 mm, head_d / 2 + 5.3 mm, center: [0, (head_d / 2 + 1 mm - 4.3 mm) / 2]))
+  frame post_r_spot = place(origin: [70 mm, hang_u * s, t + hang_u * c], z: [0, -c, s], x: [1, 0, 0])
+  frame post_l_spot = place(origin: [-70 mm, hang_u * s, t + hang_u * c], z: [0, -c, s], x: [1, 0, 0])
+  sketch shank_r_plan on post_r_spot { sr = shank_shape() }
+  shank_r = extrude(shank_r_plan, shank_len)
+  frame head_r_spot = place(origin: [70 mm, hang_u * s - shank_len * c, t + hang_u * c + shank_len * s], z: [0, -c, s], x: [1, 0, 0])
+  sketch head_r_plan on head_r_spot { hr = head_shape() }
+  head_r = extrude(head_r_plan, head_t)
+  sketch shank_l_plan on post_l_spot { sl = shank_shape() }
+  shank_left = extrude(shank_l_plan, shank_len)
+  frame head_l_spot = place(origin: [-70 mm, hang_u * s - shank_len * c, t + hang_u * c + shank_len * s], z: [0, -c, s], x: [1, 0, 0])
+  sketch head_l_plan on head_l_spot { hl = head_shape() }
+  head_l = extrude(head_l_plan, head_t)
+
+  frame hang = place(origin: [-70 mm, hang_u * s, t + hang_u * c], z: [0, -c, s], x: [1, 0, 0])
+
+  // why: only the 1.3 mm wide flat under each post head is steeper; it bridges, and the flat lets the head pass the keyhole entry
+  check overhang <= 80 deg
+  // Prints flat on this face
+  frame print_bed = place(base.bottom, at: [0, 0])
+}

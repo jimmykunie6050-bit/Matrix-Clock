@@ -1,0 +1,11 @@
+# Local secrets (OTA password)
+firmware/**/secrets.h
+# Arduino / PlatformIO build output
+build/
+.pio/
+*.bin
+!release/*.bin
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

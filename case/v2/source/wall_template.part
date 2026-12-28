@@ -1,0 +1,39 @@
+partdown 3
+part "Wall template" {
+  material "PLA"
+  color "#2fc4e8"
+  made by print(walls: 2, infill: 15)
+
+  use clock = part("case.part")
+  let out_w = clock.panel_w + 2 * (clock.fit + clock.wall)
+  let out_h = clock.panel_h + 2 * (clock.fit + clock.wall)
+
+  param t = 2 mm "Thickness"
+  param mark_d = 3.2 mm "Marking holes (1/8 in bit or pencil)"
+  let marks = [[-70 mm, 30 mm], [70 mm, 30 mm]]
+
+  // Frame the size of the clock, with a bar through the screw marks
+  sketch plan on xy {
+    ring = rect(out_w, out_h, corner: 4 mm) - rect(out_w - 16 mm, out_h - 16 mm, corner: 1 mm)
+    bar = rect(out_w - 8 mm, 12 mm, center: [0, 30 mm])
+    mid = rect(8 mm, out_h - 8 mm)
+    pads = repeat(circle(d: 18 mm), at: marks)
+    outline = ring + bar + mid + pads
+  }
+  plate = extrude(plan, t)
+
+  // Up arrow, raised
+  sketch arrow_plan on plate.top { arrow = move(polygon([[-8 mm, -6 mm], [8 mm, -6 mm], [0, 6 mm]]) + rect(3 mm, 10 mm, center: [0, -10 mm]), by: [0, 30 mm]) }
+  arrow = extrude(arrow_plan, 0.6 mm)
+  sketch word_plan on plate.top { word = text("TOP", height: 5 mm, font: bold, at: [0, out_h / 2 - 6.5 mm], align: center) }
+  word = extrude(word_plan, 0.6 mm)
+
+  // Screw marks with crosshairs
+  marks_holes = hole(plate.top, at: [[-70 mm, 30 mm, 0], [70 mm, 30 mm, 0]], d: mark_d)
+  sketch cross_plan on plate.top { cross = repeat(rect(30 mm, 0.8 mm) + rect(0.8 mm, 16 mm), at: marks) }
+  crosshairs = cut(cross_plan, depth: 0.6 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Prints flat on this face
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}
