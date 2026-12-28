@@ -79,7 +79,8 @@ part "Clock case" {
   pads = extrude(pad_plan, pad_h)
 
   // Thicker back around each keyhole
-  sketch key_pad_plan on tray.floor { kp = repeat(slot(from: [0, 0], to: [0, key_len], width: 24 mm), at: keys) }
+  // why: 20 mm wide keeps the pads clear of the panel posts and adapter pads
+  sketch key_pad_plan on tray.floor { kp = repeat(slot(from: [0, 0], to: [0, key_len], width: 20 mm), at: keys) }
   key_pads = extrude(key_pad_plan, key_pad)
 
   // Boss inside the bottom wall so the socket screws have plastic to bite
@@ -96,7 +97,9 @@ part "Clock case" {
   ad_screws = hole(body.bottom, at: [[-53 mm, -25.975 mm, 0], [9 mm, -25.975 mm, 0], [-53 mm, 25.975 mm, 0], [9 mm, 25.975 mm, 0]], d: ad_screw_d, counterbore_d: ad_head_d, counterbore_depth: ad_head_depth)
 
   // Vents, two rows
-  sketch vent_plan on xy(floor_t) { vents = repeat(rect(2.5 mm, 12 mm, corner: 1.2 mm), at: grid(center: [0, 1 mm], count: [12, 2], step: [8 mm, 74 mm])) }
+  // why: rows kept clear of the adapter pads and their counterbores, and of the USB-C boss
+  param vent_len = 8 mm "Vent slot length"
+  sketch vent_plan on xy(floor_t) { vents = repeat(rect(2.5 mm, vent_len, corner: 1.2 mm), at: grid(center: [-12 mm, 2 mm], count: [9, 2], step: [8 mm, 76 mm])) }
   vents = cut(vent_plan, depth: floor_t)
 
   // Keyholes: drop over the screw heads, slide down
