@@ -53,7 +53,7 @@ The display library streams the frame buffer to the panel over I2S DMA, so redra
 
 **Power path.** Inside the case, the USB-C extension plugs into the **adapter's own USB-C power port**, not the ESP32's. The adapter puts that 5 V straight onto its rail, which feeds both the panel (up to about 2 A at full white) and the ESP32. That keeps the panel current out of the ESP32 board's USB input, which isn't built for it.
 
-- Check that the adapter's port powers up from a **USB-C to USB-C** charger cable, not just USB-A to C. Some boards leave out the resistors a C-to-C charger looks for, and then get no power.
+- Tested: the adapter's port powers up from both USB-C to USB-C and USB-A to C charger cables.
 - When flashing over the ESP32's own USB port, unplug the adapter's power first, so two supplies aren't feeding the board at once.
 
 ## Building the firmware
