@@ -23,15 +23,15 @@ part "Clock case" {
   let in_h = panel_h + 2 * fit
   let panel_back = floor_t + cavity
 
-  // Panel screw posts (template-verified spacing), slotted both ways
+  // Panel screw posts. Spacing measured with calipers (59.41 x 172.88, centered on the panel)
   param post_d = 10 mm "Panel post diameter"
-  param slot_x = 1.5 mm "Panel hole slotting, long way"
-  // why: user said the short-side pairs fought each other in v1
-  param slot_y = 0.75 mm "Panel hole slotting, short way"
-  param screw_d = 3.8 mm "Panel screw clearance (M3)"
-  param head_d = 6.8 mm "Panel screw head counterbore"
+  param hole_long = 172.88 mm "Panel hole spacing, long way"
+  param hole_short = 59.41 mm "Panel hole spacing, short way"
+  // why: user chose round holes small enough that the M3 head (5.5 mm) seats on a shelf; v2's stretched holes let it pull through
+  param screw_d = 3.6 mm "Panel screw clearance (M3)"
+  param head_d = 6.5 mm "Panel screw head counterbore"
   param cap = 3 mm "Plastic the panel screw clamps through"
-  let panel_holes = [[-87.465 mm, -29.345 mm], [87.465 mm, -29.345 mm], [-87.465 mm, 29.345 mm], [87.465 mm, 29.345 mm]]
+  let panel_holes = [[-hole_long / 2, -hole_short / 2], [hole_long / 2, -hole_short / 2], [-hole_long / 2, hole_short / 2], [hole_long / 2, hole_short / 2]]
 
   // HUB75 adapter, screwed from behind with M4 x 6 socket heads into the plastic
   let ad_holes = [[-53 mm, -25.975 mm], [9 mm, -25.975 mm], [-53 mm, 25.975 mm], [9 mm, 25.975 mm]]
@@ -71,7 +71,7 @@ part "Clock case" {
   tray = cut(pocket_plan, depth: out_d - floor_t)
 
   // Posts the panel screws into from behind
-  sketch post_plan on tray.floor { posts = repeat(rect(post_d + 2 * slot_x, post_d + 2 * slot_y, corner: post_d / 2), at: panel_holes) }
+  sketch post_plan on tray.floor { posts = repeat(circle(d: post_d), at: panel_holes) }
   posts = extrude(post_plan, cavity)
 
   // Pads the adapter board screws onto
@@ -87,9 +87,9 @@ part "Clock case" {
   usb_boss = extrude(usb_boss_plan, usb_z + 8 mm - floor_t)
 
   // Panel screw clearance through the posts, heads counterbored from the back
-  sketch bore_plan on xy { bores = repeat(rect(screw_d + 2 * slot_x, screw_d + 2 * slot_y, corner: screw_d / 2), at: panel_holes) }
+  sketch bore_plan on xy { bores = repeat(circle(d: screw_d), at: panel_holes) }
   post_bores = cut(bore_plan)
-  sketch head_plan on xy(panel_back - cap) { heads = repeat(rect(head_d + 2 * slot_x, head_d + 2 * slot_y, corner: head_d / 2), at: panel_holes) }
+  sketch head_plan on xy(panel_back - cap) { heads = repeat(circle(d: head_d), at: panel_holes) }
   post_heads = cut(head_plan, depth: panel_back - cap)
 
   // Adapter screws, heads below the back surface

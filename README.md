@@ -98,7 +98,7 @@ Print files are in [`case/v2/print`](case/v2/print). The 3MF files carry the set
 
 | Part | Prints | Notes |
 |---|---|---|
-| Case | back down | 7.88 × 4.10 × 1.68 in. Panel screws in from the back through slotted posts; adapter screws to four pads with M4 heads counterbored flush. USB-C flange sits flush in a pocket on the bottom edge. |
+| Case | back down | 7.88 × 4.10 × 1.68 in. Panel screws in from the back (M3 × 8 socket heads) through four round posts at the caliper-measured insert spacing, 172.88 × 59.41 mm; adapter screws to four pads with M4 heads counterbored flush. USB-C flange sits flush in a pocket on the bottom edge. |
 | Counter stand | on its base | Leans the clock back 12°. Two posts drop into the case's keyholes. The opening at the bottom lets the USB-C cable bend back behind it. |
 | Wall template | flat | Hold it level, arrow up, and mark through the two holes. The screws end up 5½ in apart. |
 
