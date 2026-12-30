@@ -34,7 +34,7 @@
 #include "ui.h"
 
 // ===================== BUILD SETTINGS (same for every clock) =====================
-#define FW_VERSION 202            // bump for each release (remote update compares integers)
+#define FW_VERSION 204            // bump for each release (remote update compares integers)
 
 // Remote updates: folder URL holding version.txt (a plain integer like 201) and
 // firmware.bin. Empty string = remote updates off. GitHub example:
@@ -327,21 +327,28 @@ static void checkRemoteUpdate() {
   if (!strlen(UPDATE_BASE)) return;
   String base = UPDATE_BASE;
 
-  WiFiClientSecure tls;
-  tls.setInsecure();
-  tls.setHandshakeTimeout(8);
-  HTTPClient http;
-  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);   // GitHub release links redirect
-  http.setConnectTimeout(5000);
-  http.setTimeout(8000);
-  if (!http.begin(tls, base + "/version.txt")) return;
-  int code = http.GET();
-  String body = (code == HTTP_CODE_OK) ? http.getString() : "";
-  http.end();
-  long remote = body.toInt();
-  Serial.printf("Update check: remote %ld, running %d\n", remote, FW_VERSION);
+  // 1) Version check, in its own block so its secure connection is fully freed before the download
+  long remote = 0;
+  {
+    WiFiClientSecure tls;
+    tls.setInsecure();
+    tls.setHandshakeTimeout(8);
+    HTTPClient http;
+    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);   // GitHub release links redirect
+    http.setConnectTimeout(5000);
+    http.setTimeout(8000);
+    if (!http.begin(tls, base + "/version.txt")) return;
+    int code = http.GET();
+    String body = (code == HTTP_CODE_OK) ? http.getString() : "";
+    http.end();
+    tls.stop();
+    remote = body.toInt();
+  }
+  Serial.printf("Update check: remote %ld, running %d, largest free block %u\n",
+                remote, FW_VERSION, ESP.getMaxAllocHeap());
   if (remote <= FW_VERSION) return;
 
+  // 2) Download and flash
   showNow("UPDATE", C_CYAN, "DOWNLOADING", "DO NOT UNPLUG");
   WiFiClientSecure tls2;
   tls2.setInsecure();
@@ -350,8 +357,12 @@ static void checkRemoteUpdate() {
   httpUpdate.rebootOnUpdate(true);
   HTTPUpdateResult r = httpUpdate.update(tls2, base + "/firmware.bin");
   if (r == HTTP_UPDATE_FAILED) {
-    Serial.printf("Update failed: %s\n", httpUpdate.getLastErrorString().c_str());
-    setStatus("UPDATE", C_ORANGE, "FAILED", nullptr, 4000);
+    static char errLine[16];
+    snprintf(errLine, sizeof(errLine), "E%d M%uK", httpUpdate.getLastError(),
+             (unsigned)(ESP.getMaxAllocHeap() / 1024));
+    Serial.printf("Update failed: %s (largest free block %u)\n",
+                  httpUpdate.getLastErrorString().c_str(), ESP.getMaxAllocHeap());
+    setStatus("UPDATE", C_ORANGE, "FAILED", errLine, 20000);
   }
 }
 
