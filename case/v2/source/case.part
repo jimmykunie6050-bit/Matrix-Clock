@@ -13,8 +13,8 @@ part "Clock case" {
   param fit = 0.6 mm in 0.2..1 mm "Clearance around the panel"
   param wall = 3 mm in 2..4 mm "Side wall"
   param floor_t = 3 mm in 2..4 mm "Back wall"
-  // why: user chose a shallower case; adapter screws straight to pads with no standoffs
-  param cavity = 24 mm in 20..34 mm "Space behind the panel"
+  // why: back to the v1 depth; at 24 mm the panel's connector hit the ESP32
+  param cavity = 34 mm in 20..40 mm "Space behind the panel"
   param proud = 1 mm "Walls stand past the LEDs"
 
   let out_w = panel_w + 2 * (fit + wall)
@@ -34,7 +34,8 @@ part "Clock case" {
   let panel_holes = [[-hole_long / 2, -hole_short / 2], [hole_long / 2, -hole_short / 2], [-hole_long / 2, hole_short / 2], [hole_long / 2, hole_short / 2]]
 
   // HUB75 adapter, screwed from behind with M4 x 6 socket heads into the plastic
-  let ad_holes = [[-53 mm, -25.975 mm], [9 mm, -25.975 mm], [-53 mm, 25.975 mm], [9 mm, 25.975 mm]]
+  // why: user measured the adapter's holes 53 mm apart the short way; top holes kept, bottom ones moved down
+  let ad_holes = [[-53 mm, -27.025 mm], [9 mm, -27.025 mm], [-53 mm, 25.975 mm], [9 mm, 25.975 mm]]
   param pad_h = 4.5 mm "Adapter pad height"
   param ad_screw_d = 3.3 mm "Adapter screw pilot (M4 self-threading)"
   // why: user found M4 heads stuck out of the v1 counterbores
@@ -94,12 +95,12 @@ part "Clock case" {
   post_heads = cut(head_plan, depth: panel_back - cap)
 
   // Adapter screws, heads below the back surface
-  ad_screws = hole(body.bottom, at: [[-53 mm, -25.975 mm, 0], [9 mm, -25.975 mm, 0], [-53 mm, 25.975 mm, 0], [9 mm, 25.975 mm, 0]], d: ad_screw_d, counterbore_d: ad_head_d, counterbore_depth: ad_head_depth)
+  ad_screws = hole(body.bottom, at: [[-53 mm, -27.025 mm, 0], [9 mm, -27.025 mm, 0], [-53 mm, 25.975 mm, 0], [9 mm, 25.975 mm, 0]], d: ad_screw_d, counterbore_d: ad_head_d, counterbore_depth: ad_head_depth)
 
   // Vents, two rows
   // why: rows kept clear of the adapter pads and their counterbores, and of the USB-C boss
   param vent_len = 8 mm "Vent slot length"
-  sketch vent_plan on xy(floor_t) { vents = repeat(rect(2.5 mm, vent_len, corner: 1.2 mm), at: grid(center: [-12 mm, 2 mm], count: [9, 2], step: [8 mm, 76 mm])) }
+  sketch vent_plan on xy(floor_t) { vents = repeat(rect(2.5 mm, vent_len, corner: 1.2 mm), at: grid(center: [-12 mm, 1.5 mm], count: [9, 2], step: [8 mm, 77 mm])) }
   vents = cut(vent_plan, depth: floor_t)
 
   // Keyholes: drop over the screw heads, slide down

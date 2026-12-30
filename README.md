@@ -98,7 +98,7 @@ Print files are in [`case/v2/print`](case/v2/print). The 3MF files carry the set
 
 | Part | Prints | Notes |
 |---|---|---|
-| Case | back down | 7.88 × 4.10 × 1.68 in. Panel screws in from the back (M3 × 8 socket heads) through four round posts at the caliper-measured insert spacing, 172.88 × 59.41 mm; adapter screws to four pads with M4 heads counterbored flush. USB-C flange sits flush in a pocket on the bottom edge. |
+| Case | back down | 7.88 × 4.10 × 2.07 in. Panel screws in from the back (M3 × 8 socket heads) through four round posts at the caliper-measured insert spacing, 172.88 × 59.41 mm; adapter screws to four pads with M4 heads counterbored flush. USB-C flange sits flush in a pocket on the bottom edge. |
 | Counter stand | on its base | Leans the clock back 12°. The opening at the bottom lets the USB-C cable pass behind it. |
 | Hanging pegs (×2) | standing on their heads | Glue into the stand's two holes with CA glue; the step on each peg sets the depth. The clock's keyholes hang on them. |
 | Wall template | flat | Hold it level, arrow up, and mark through the two holes. The screws end up 5½ in apart. |
@@ -106,6 +106,7 @@ Print files are in [`case/v2/print`](case/v2/print). The 3MF files carry the set
 `case/v2/source` holds the parametric model (Partdown, from Claude's 3D Builds). `case/v1` is the original barrel-jack case, generated with `make_case.py` (Python + manifold3d).
 
 Known limits of v2:
+- Counterbores start on the bed, so the step into each screw hole is an overhang. In Bambu Studio, set Quality → Bridging → **Counterbore hole bridging** to *Partially bridged* for clean holes.
 - The USB-C socket's own screw spacing leaves about 0.85 mm of plastic between each screw and the opening for the socket body. Drive those screws gently; a drop of CA glue on the flange adds insurance.
 - The opening for the socket body has only 0.1 mm clearance per side. If the socket won't go in, raise `body_clear` to 0.15 mm.
 
