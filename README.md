@@ -4,7 +4,7 @@
 
 ![Clock face](docs/images/clock-face.png)
 
-> The quick-start guide that ships with each clock is in [`docs/Quick-Start-Guide.pdf`](docs/Quick-Start-Guide.pdf).
+> The quick-start guide that ships with each clock is in [`docs/Quick-Start-Guide.pdf`](docs/Quick-Start-Guide.pdf). Building one? See the [assembly guide](docs/ASSEMBLY.md).
 
 ---
 
