@@ -13,8 +13,9 @@ About 20 minutes per clock, once the parts are printed. Photos are from the firs
 | Seengreat RGB Matrix Adapter (Rev 2.2) + ESP32-DevKitC-32 | 1 | ESP32 plugged into the adapter, flashed with firmware 204 or later |
 | USB-C panel-mount extension, 30 cm | 1 | Supplied screws fix the flange |
 | M4 × 6 socket head screws | 4 | Adapter to case. They cut their own thread in the 3.3 mm holes |
-| M3 × 8 socket head screws | 4 | Panel to case, into the panel's brass inserts |
-| Tools | | 2.5 mm hex key with ~1.5 in reach (M3), 3 mm hex key (M4), small Phillips |
+| Magnetic feet | 4 | Come with the panel; they screw into its brass inserts |
+| Plain steel washers, 11 × 1 mm | 4 | Glued into the post tops. Check each one sticks to a magnet (stainless often won't) |
+| Tools | | 3 mm hex key (M4), small Phillips, thin CA glue |
 
 ## 1. Fit the USB-C socket
 
@@ -51,9 +52,14 @@ Set the adapter (with the ESP32 plugged in) on its four pads and screw it down f
 
 ## 5. Close it up
 
-Lay the panel in, LEDs out, with the wiring tucked behind it. Screw it down from the back with the four M3 × 8 screws through the tall posts.
+1. Put a thin drop of CA in each post-top pocket and press a washer in flat, flush with the top.
+2. Screw the four magnetic feet into the panel's corner inserts.
+3. Lay the panel in, LEDs out, with the wiring tucked behind it. The magnets land on the washers and pull it down; the snug pocket keeps it from sliding, even on the wall.
 
-![Back view](images/assembly/07-back-screws.jpg)
+No screws go into the panel, so small differences in hole spacing between panels don't matter, and the panel pops out for service.
+
+![Washers in the post tops](images/assembly/07a-magnet-posts.jpg)
+![Magnetic feet on the panel](images/assembly/07b-magnet-feet.jpg)
 
 ## 6. Power on
 
@@ -63,7 +69,7 @@ Plug in a 5 V USB charger (2.4 A or more). The clock shows **SETUP** and its `CL
 
 ## Before boxing a gift
 
-- [ ] Panel sits fully down, all four screws snug
+- [ ] Panel sits fully down on all four magnets, flush with the case front
 - [ ] Clock completes setup on your Wi-Fi, then factory reset (plug in and unplug 3 times, each within 5 seconds) so the recipient starts fresh
 - [ ] Hangs on the stand pegs and on the wall template's screw spacing
 - [ ] Box: clock, USB-C cable, stand (pegs glued), wall template, quick-start guide

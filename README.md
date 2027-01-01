@@ -47,7 +47,8 @@ The display library streams the frame buffer to the panel over I2S DMA, so redra
 | Waveshare P3 64×32 RGB matrix | 192 × 96 mm. Other 64×32 HUB75 panels should work, but the case is sized for this one. |
 | USB-C panel-mount extension (female flange, 30 cm) | Power input on the v2 case; the male end plugs into the adapter's USB-C port. |
 | 5 V USB charger, 2.4 A or more | Supplied by the recipient. |
-| Screws | M3 × 8 socket head (panel to case, ×4), M4 × 6 socket head (adapter to case, ×4), the two M3 screws for the USB-C flange. |
+| Screws | M4 × 6 socket head (adapter to case, ×4), the two M3 screws for the USB-C flange. |
+| Panel mount | The panel's 4 magnetic feet, plus 4 plain steel washers, 11 × 1 mm, glued into the post tops. |
 
 **Adapter pin map (V2):** R1 18, G1 17, B1 19, R2 21, G2 23, B2 27, A 26, B 16, C 25, D 4, E 22, LAT 2, OE 32, CLK 33.
 
@@ -98,7 +99,7 @@ Print files are in [`case/v2/print`](case/v2/print). The 3MF files carry the set
 
 | Part | Prints | Notes |
 |---|---|---|
-| Case | back down | 7.88 × 4.10 × 2.07 in. Panel screws in from the back (M3 × 8 socket heads) through four round posts at the caliper-measured insert spacing, 172.88 × 59.41 mm; adapter screws to four pads with M4 heads counterbored flush. USB-C flange sits flush in a pocket on the bottom edge. |
+| Case | back down | 7.88 × 4.10 × 2.07 in. The panel's own magnetic feet sit on steel washers (11 × 1 mm) glued into four short flared posts at the insert spacing, 172.88 × 59.41 mm; adapter screws to four pads with M4 heads counterbored flush. USB-C flange sits flush in a pocket on the bottom edge. |
 | Counter stand | on its base | Leans the clock back 12°. The opening at the bottom lets the USB-C cable pass behind it. |
 | Hanging pegs (×2) | standing on their heads | Glue into the stand's two holes with CA glue; the step on each peg sets the depth. The clock's keyholes hang on them. |
 | Wall template | flat | Hold it level, arrow up, and mark through the two holes. The screws end up 5½ in apart. |
